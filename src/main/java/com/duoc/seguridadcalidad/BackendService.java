@@ -125,6 +125,48 @@ public List<Map<String, Object>> getAppointments(String jwtToken) {
         }
     }
 
+    public Map<String, Object> updateAppointment(String jwtToken, Integer id, Map<String, Object> appointment) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(jwtToken);
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(appointment, headers);
+
+        log.debug("-> BackendService.updateAppointment Authorization=Bearer {} id={} appointment={}", jwtToken, id, appointment);
+        try {
+            ResponseEntity<Map> response = restTemplate.exchange(
+                    backendBaseUrl + "/appointments/" + id,
+                    HttpMethod.PUT,
+                    entity,
+                    Map.class
+            );
+            log.debug("<- BackendService.updateAppointment status={} body={}", response.getStatusCode(), response.getBody());
+            return response.getBody();
+        } catch (HttpStatusCodeException ex) {
+            log.error("Backend updateAppointment failed status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw ex;
+        }
+    }
+
+    public Map<String, Object> deleteAppointment(String jwtToken, Integer id) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(jwtToken);
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+        log.debug("-> BackendService.deleteAppointment Authorization=Bearer {} id={}", jwtToken, id);
+        try {
+            ResponseEntity<Map> response = restTemplate.exchange(
+                    backendBaseUrl + "/appointments/" + id,
+                    HttpMethod.DELETE,
+                    entity,
+                    Map.class
+            );
+            log.debug("<- BackendService.deleteAppointment status={} body={}", response.getStatusCode(), response.getBody());
+            return response.getBody();
+        } catch (HttpStatusCodeException ex) {
+            log.error("Backend deleteAppointment failed status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw ex;
+        }
+    }
+
     public List<Map<String, Object>> getPets() {
         log.debug("-> BackendService.getPets");
         try {
@@ -249,6 +291,48 @@ public List<Map<String, Object>> getAppointments(String jwtToken) {
             return response.getBody();
         } catch (HttpStatusCodeException ex) {
             log.error("Backend deletePet failed status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw ex;
+        }
+    }
+
+    public Map<String, Object> updatePatient(String jwtToken, Integer id, Map<String, Object> patient) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(jwtToken);
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(patient, headers);
+
+        log.debug("-> BackendService.updatePatient Authorization=Bearer {} id={} patient={}", jwtToken, id, patient);
+        try {
+            ResponseEntity<Map> response = restTemplate.exchange(
+                    backendBaseUrl + "/patients/" + id,
+                    HttpMethod.PUT,
+                    entity,
+                    Map.class
+            );
+            log.debug("<- BackendService.updatePatient status={} body={}", response.getStatusCode(), response.getBody());
+            return response.getBody();
+        } catch (HttpStatusCodeException ex) {
+            log.error("Backend updatePatient failed status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw ex;
+        }
+    }
+
+    public Map<String, Object> deletePatient(String jwtToken, Integer id) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(jwtToken);
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+        log.debug("-> BackendService.deletePatient Authorization=Bearer {} id={}", jwtToken, id);
+        try {
+            ResponseEntity<Map> response = restTemplate.exchange(
+                    backendBaseUrl + "/patients/" + id,
+                    HttpMethod.DELETE,
+                    entity,
+                    Map.class
+            );
+            log.debug("<- BackendService.deletePatient status={} body={}", response.getStatusCode(), response.getBody());
+            return response.getBody();
+        } catch (HttpStatusCodeException ex) {
+            log.error("Backend deletePatient failed status={} body={}", ex.getStatusCode(), ex.getResponseBodyAsString());
             throw ex;
         }
     }

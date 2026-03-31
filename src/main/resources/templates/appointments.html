@@ -4,6 +4,33 @@
     <title>Lista de Citas</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <link rel="stylesheet" type="text/css" href="/style.css" />
+    <style>
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-edit, .btn-delete {
+            padding: 5px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-edit {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-edit:hover {
+            background-color: #0056b3;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+    </style>
 </head>
 <body>
 <div class="page-container">
@@ -22,10 +49,11 @@
                 <th>Hora</th>
                 <th>Motivo</th>
                 <th>Veterinario</th>
+                <th>Acciones</th>
             </tr>
             </thead>
             <tbody id="appointmentsTableBody">
-            <tr><td colspan="6">Cargando datos...</td></tr>
+            <tr><td colspan="7">Cargando datos...</td></tr>
             </tbody>
         </table>
     </div>
@@ -38,7 +66,7 @@
             return;
         }
 
-        console.log('-> Frontend: loadAppointments called with token=', token); // Debug log
+        console.log('-> Frontend: loadAppointments called with token=', token);
 
         try {
             console.log('-> Frontend: GET /api/appointments');
@@ -59,18 +87,67 @@
             tbody.innerHTML = '';
 
             if (!appointments.length) {
-                tbody.innerHTML = '<tr><td colspan="6">No hay citas agendadas.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7">No hay citas agendadas.</td></tr>';
                 return;
             }
 
             appointments.forEach(appointment => {
                 const row = document.createElement('tr');
-                row.innerHTML = `<td>${appointment.id}</td><td>${appointment.patientId}</td><td>${appointment.date}</td><td>${appointment.time}</td><td>${appointment.reason}</td><td>${appointment.veterinarian}</td>`;
+                row.innerHTML = `<td>${appointment.id}</td><td>${appointment.patientId}</td><td>${appointment.date}</td><td>${appointment.time}</td><td>${appointment.reason}</td><td>${appointment.veterinarian}</td><td>
+                    <div class="action-buttons">
+                        <button class="btn-edit" onclick="editAppointment(${appointment.id})">Editar</button>
+                        <button class="btn-delete" onclick="deleteAppointment(${appointment.id})">Eliminar</button>
+                    </div>
+                </td>`;
                 tbody.appendChild(row);
             });
         } catch (error) {
             console.error('Frontend: GET /api/appointments error=', error.message, error.stack);
-            document.getElementById('appointmentsTableBody').innerHTML = '<tr><td colspan="6">Error cargando citas.</td></tr>';
+            document.getElementById('appointmentsTableBody').innerHTML = '<tr><td colspan="7">Error cargando citas.</td></tr>';
+        }
+    }
+
+    function editAppointment(id) {
+        console.log('-> Frontend: editAppointment id=' + id);
+        window.location.href = '/appointments/' + id + '/edit';
+    }
+
+    async function deleteAppointment(id) {
+        console.log('-> Frontend: deleteAppointment id=' + id);
+        if (!confirm('¿Está seguro de que desea eliminar esta cita?')) {
+            return;
+        }
+
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            alert('No hay sesión activa');
+            window.location.href = '/login';
+            return;
+        }
+
+        try {
+            console.log('-> Frontend: DELETE /api/appointments/' + id);
+            const response = await fetch('/api/appointments/' + id, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            console.log('<- Frontend: DELETE /api/appointments/' + id + ' status=' + response.status);
+
+            if (response.status === 401 || response.status === 403) {
+                localStorage.removeItem('jwtToken');
+                window.location.href = '/login';
+                return;
+            }
+
+            if (response.ok) {
+                alert('Cita eliminada correctamente');
+                loadAppointments();
+            } else {
+                alert('Error al eliminar cita');
+            }
+        } catch (error) {
+            console.error('Frontend: DELETE /api/appointments/' + id + ' error=', error.message);
+            alert('Error al eliminar cita: ' + error.message);
         }
     }
 

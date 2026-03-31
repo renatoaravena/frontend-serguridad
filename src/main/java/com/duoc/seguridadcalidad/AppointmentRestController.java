@@ -4,8 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,5 +53,34 @@ public class AppointmentRestController {
         Map<String, Object> saved = backendService.createAppointment(token, appointment);
         log.debug("POST /api/appointments saved={}", saved);
         return ResponseEntity.ok(saved);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> update(@RequestHeader(value = "Authorization", required = false) String authorizationHeader,
+                                             @PathVariable Integer id,
+                                             @RequestBody Map<String, Object> appointment) {
+        log.debug("PUT /api/appointments/{} Authorization={} payload={}", id, authorizationHeader, appointment);
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            log.warn("PUT /api/appointments/{} missing or invalid Authorization header", id);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        String token = authorizationHeader.substring(7);
+        Map<String, Object> updated = backendService.updateAppointment(token, id, appointment);
+        log.debug("PUT /api/appointments/{} updated={}", id, updated);
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> delete(@RequestHeader(value = "Authorization", required = false) String authorizationHeader,
+                                               @PathVariable Integer id) {
+        log.debug("DELETE /api/appointments/{} Authorization={}", id, authorizationHeader);
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            log.warn("DELETE /api/appointments/{} missing or invalid Authorization header", id);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        String token = authorizationHeader.substring(7);
+        Map<String, Object> deleted = backendService.deleteAppointment(token, id);
+        log.debug("DELETE /api/appointments/{} deleted={}", id, deleted);
+        return ResponseEntity.ok(deleted);
     }
 }
